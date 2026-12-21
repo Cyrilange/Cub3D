@@ -30,7 +30,7 @@ void			init_game_struct(t_game *game);
 void			init_map(t_map *map);
 void			init_textures(t_texture *textures);
 void			init_window(t_game *game);
-void			init_ray(t_ray *ray, t_game *game, int x);
+void			init_ray(t_ray *ray, t_game *game, double dx, double dy);
 void			init_ray_step(t_ray *ray, t_game *game);
 //tools
 void			*check_malloc(size_t size);
@@ -48,16 +48,30 @@ int				handle_line(t_game *game, char *line, t_line **lines);
 //3d
 void			draw_ray_column(t_game *game, int x, t_ray *ray);
 void			raycasting(t_game *game);
+void			draw_surfaces(t_game *game);
+double			trace_wall(t_game *game, double dx, double dy);
 void			ft_put_pixel(t_game *game, int x, int y, uint32_t color);
 //control
 void			try_move(t_game *game, double dx, double dy);
+bool			position_is_open(t_game *game, double x, double y);
 void			move_forward(t_game *game);
 void			move_backward(t_game *game);
+void			rotate_player(t_player *player, double angle);
+void			tilt_player(t_player *player, double offset);
 void			rotate_left(t_player *player);
 void			rotate_right(t_player *player);
 void			move_left(t_game *game);
 void			move_right(t_game *game);
 void			game_loop(void *param);
+void			init_mouse(t_game *game);
+void			update_mouse_capture(t_game *game);
+//combat
+void			init_combat(t_game *game);
+void			free_combat(t_combat *combat);
+void			reset_combat(t_game *game);
+bool			combat_finished(const t_combat *combat);
+void			update_enemies(t_game *game, double now, double dt);
+void			render_combat(t_game *game, double now);
 //check
 void			check_name(char *file);
 int				check_wall(t_game *game);

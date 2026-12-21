@@ -24,6 +24,7 @@ void	init_game_struct(t_game *game)
 	game->mlx = NULL;
 	game->win = NULL;
 	game->img.img = NULL;
+	game->combat = (t_combat){0};
 	init_map(&game->map);
 	init_textures(&game->texture);
 	game->player.pos_x = 0;

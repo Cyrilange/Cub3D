@@ -33,14 +33,6 @@ typedef struct s_player_ctx
 	char	*start_dir; //start direction
 	int		found; // player found counter
 }	t_player_ctx;
-//hand
-typedef struct s_hud
-{
-	mlx_texture_t	*hand_texture;
-	mlx_image_t		*hand_image;
-	int				x; //x and y to make sure the value was kept for main
-	int				y;
-}	t_hud;
 // Linked list node to temporarily store lines while parsing the map
 typedef struct s_line
 {
@@ -65,10 +57,14 @@ typedef struct s_texture
 	char			*ea_path;		// Path to east texture file
 	mlx_texture_t	*we;			// West wall texture
 	char			*we_path;		// Path to west texture file
+	mlx_texture_t	*floor_tile;
+	char			*floor_tile_path;
+	mlx_texture_t	*ceiling_tile;
+	char			*ceiling_tile_path;
 	unsigned int	ceilling;		// Ceiling color (RGB encoded)
 	unsigned int	floor;			// Floor color (RGB encoded)
 }					t_texture;
-// Player info and precomputed rays for each screen column
+// Player position, camera and movement
 typedef struct s_player
 {
 	double			pos_x;			// Player position X
@@ -77,10 +73,10 @@ typedef struct s_player
 	double			dir_y;			// Direction vector Y
 	double			plan_x;			// Camera plane X (for FOV)
 	double			plan_y;			// Camera plane Y (for FOV)
+	double			horizon;		// Projected height of the horizon
 	double			move_speed;		// Movement speed
 	double			rot_speed;		// Rotation speed
 	char			start_dir;		// Initial orientation (N, S, E, W)
-	t_ray			ray[WIN_WIDTH];	// Ray data for each screen column
 }					t_player;
 // Map information and dimensions
 typedef struct s_map
@@ -89,6 +85,60 @@ typedef struct s_map
 	int				map_width;		// Map width (max line length)
 	int				map_height;		// Map height (line count)
 }					t_map;
+typedef struct s_enemy
+{
+	double	spawn_x;
+	double	spawn_y;
+	double	x;
+	double	y;
+	double	hit_until;
+	int		health;
+}	t_enemy;
+
+typedef struct s_sprite
+{
+	int	left;
+	int	top;
+	int	width;
+	int	height;
+}	t_sprite;
+
+typedef struct s_enemy_view
+{
+	t_enemy		*enemy;
+	t_sprite	sprite;
+	double		depth;
+}	t_enemy_view;
+
+typedef struct s_combat
+{
+	t_enemy			*enemies;
+	t_enemy_view	*views;
+	size_t			count;
+	size_t			remaining;
+	size_t			visible;
+	mlx_texture_t	*weapon;
+	mlx_texture_t	*drone;
+	double			start_x;
+	double			start_y;
+	double			fire_at;
+	double			reload_at;
+	double			flash_until;
+	double			hit_until;
+	double			hurt_until;
+	int				ammo;
+	int				health;
+}	t_combat;
+
+typedef struct s_mouse
+{
+	double	x;
+	double	y;
+	bool	captured;
+	bool	has_position;
+	bool	tab_down;
+}	t_mouse;
+
 // Main game structure containing everything
 typedef struct s_game
 {
@@ -98,7 +148,9 @@ typedef struct s_game
 	t_texture		texture;		// Texture data and colors
 	t_map			map;			// Map data
 	t_img			img;			// Main rendering image buffer
-	t_hud			hud;			// HUD elements
+	t_combat		combat;
+	t_mouse			mouse;
+	double			wall_depth[WIN_WIDTH];
 	bool			show_minimap;	// Minimap toggle
 	bool			m_key_pressed;	// M key state for minimap toggle
 }					t_game;

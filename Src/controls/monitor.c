@@ -12,11 +12,10 @@
 
 #include "cub3D.h"
 
-void	game_loop(void *param)
+static void	move_player(t_game *game, double dt)
 {
-	t_game	*game;
-
-	game = (t_game *)param;
+	game->player.move_speed = 6.0 * dt;
+	game->player.rot_speed = 4.8 * dt;
 	if (mlx_is_key_down(game->mlx, MLX_KEY_W))
 		move_forward(game);
 	if (mlx_is_key_down(game->mlx, MLX_KEY_S))
@@ -29,7 +28,32 @@ void	game_loop(void *param)
 		rotate_left(&game->player);
 	if (mlx_is_key_down(game->mlx, MLX_KEY_LEFT))
 		rotate_right(&game->player);
+	if (mlx_is_key_down(game->mlx, MLX_KEY_UP))
+		tilt_player(&game->player, 160.0 * dt);
+	if (mlx_is_key_down(game->mlx, MLX_KEY_DOWN))
+		tilt_player(&game->player, -160.0 * dt);
+}
+
+void	game_loop(void *param)
+{
+	t_game	*game;
+	double	now;
+	double	dt;
+
+	game = (t_game *)param;
 	if (mlx_is_key_down(game->mlx, MLX_KEY_ESCAPE))
 		close_game(game);
+	now = mlx_get_time();
+	dt = fmin(game->mlx->delta_time, 1.0 / 30.0);
+	if (combat_finished(&game->combat)
+		&& mlx_is_key_down(game->mlx, MLX_KEY_ENTER))
+		reset_combat(game);
+	update_mouse_capture(game);
+	if (!combat_finished(&game->combat))
+	{
+		move_player(game, dt);
+		update_enemies(game, now, dt);
+	}
 	raycasting(game);
+	render_combat(game, now);
 }

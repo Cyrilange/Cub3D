@@ -14,14 +14,5 @@
 
 void	init_textures(t_texture *tex)
 {
-	tex->no = NULL;
-	tex->so = NULL;
-	tex->ea = NULL;
-	tex->we = NULL;
-	tex->no_path = NULL;
-	tex->so_path = NULL;
-	tex->ea_path = NULL;
-	tex->we_path = NULL;
-	tex->ceilling = 0;
-	tex->floor = 0;
+	*tex = (t_texture){0};
 }

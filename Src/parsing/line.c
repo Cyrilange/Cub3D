@@ -75,11 +75,15 @@ int	handle_line(t_game *game, char *line, t_line **lines)
 		assign_texture_path(game, &game->texture.ea_path, line, 3);
 	else if (ft_strncmp(line, "WE ", 3) == 0)
 		assign_texture_path(game, &game->texture.we_path, line, 3);
+	else if (ft_strncmp(line, "FT ", 3) == 0)
+		assign_texture_path(game, &game->texture.floor_tile_path, line, 3);
+	else if (ft_strncmp(line, "CT ", 3) == 0)
+		assign_texture_path(game, &game->texture.ceiling_tile_path, line, 3);
 	else if (line[0] == 'F')
 		game->texture.floor = parse_color(line + 2);
 	else if (line[0] == 'C')
 		game->texture.ceilling = parse_color(line + 2);
-	else if (ft_strchr("01NSEW", line[0]))
+	else if (ft_strchr("01NSEWX", line[0]))
 		add_line(lines, line);
 	return (0);
 }

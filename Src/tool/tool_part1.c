@@ -37,6 +37,8 @@ void	helper_free_game(t_game *game)
 		free(game->texture.ea_path);
 	if (game->texture.we_path)
 		free(game->texture.we_path);
+	free(game->texture.floor_tile_path);
+	free(game->texture.ceiling_tile_path);
 	if (game->texture.no)
 		mlx_delete_texture(game->texture.no);
 	if (game->texture.so)
@@ -45,6 +47,10 @@ void	helper_free_game(t_game *game)
 		mlx_delete_texture(game->texture.ea);
 	if (game->texture.we)
 		mlx_delete_texture(game->texture.we);
+	if (game->texture.floor_tile)
+		mlx_delete_texture(game->texture.floor_tile);
+	if (game->texture.ceiling_tile)
+		mlx_delete_texture(game->texture.ceiling_tile);
 	if (game->img.img)
 		mlx_delete_image(game->mlx, game->img.img);
 }
@@ -65,6 +71,7 @@ void	free_game(t_game *game)
 		game->map.map = NULL;
 	}
 	helper_free_game(game);
+	free_combat(&game->combat);
 	free_gnl_static();
 }
 

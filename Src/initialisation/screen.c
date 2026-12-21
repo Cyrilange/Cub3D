@@ -18,7 +18,7 @@ void	init_window(t_game *game)
 	game->mlx = mlx_init(WIN_WIDTH, WIN_HEIGHT, "cub3D", true);
 	if (!game->mlx)
 	{
-		error_function("Error\n Failed to initialize window\n");
+		g_error_function(game, "Error\n Failed to initialize window\n");
 	}
 }
 
@@ -36,13 +36,25 @@ void	load_textures(t_game *game)
 	{
 		g_error_function(game, "Error\n failed to load textures");
 	}
+	if (game->texture.floor_tile_path)
+	{
+		game->texture.floor_tile = mlx_load_png(game->texture.floor_tile_path);
+		if (!game->texture.floor_tile)
+			g_error_function(game, "Error: could not load floor texture");
+	}
+	if (game->texture.ceiling_tile_path)
+	{
+		game->texture.ceiling_tile = mlx_load_png(
+				game->texture.ceiling_tile_path);
+		if (!game->texture.ceiling_tile)
+			g_error_function(game, "Error: could not load ceiling texture");
+	}
 }
 
-void	init_ray(t_ray *ray, t_game *game, int x)
+void	init_ray(t_ray *ray, t_game *game, double dx, double dy)
 {
-	ray->camera_x = 2 * x / (double)WIN_WIDTH - 1;
-	ray->ray_dir_x = game->player.dir_x + game->player.plan_x * ray->camera_x;
-	ray->ray_dir_y = game->player.dir_y + game->player.plan_y * ray->camera_x;
+	ray->ray_dir_x = dx;
+	ray->ray_dir_y = dy;
 	ray->map_x = (int)game->player.pos_x;
 	ray->map_y = (int)game->player.pos_y;
 	if (ray->ray_dir_x == 0)

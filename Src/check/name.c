@@ -23,7 +23,7 @@ static void	check_cell(t_wall_ctx *ctx)
 	y = ctx->y;
 	x = ctx->x;
 	line_len = ctx->line_len;
-	if (map[y][x] != '0')
+	if (!ft_strchr("0NSEWX", map[y][x]))
 		return ;
 	if (y == 0 || x == 0 || y == ctx->game->map.map_height - 1
 		|| x == line_len - 1

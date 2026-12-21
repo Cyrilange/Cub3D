@@ -49,6 +49,7 @@ void	init_player(t_player *player, double start_x, double start_y,
 {
 	player->pos_x = start_x;
 	player->pos_y = start_y;
+	player->horizon = WIN_HEIGHT / 2.0;
 	player->move_speed = 0.1;
 	player->rot_speed = 0.08;
 	if (start == 'N')

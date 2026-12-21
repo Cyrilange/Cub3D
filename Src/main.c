@@ -83,11 +83,16 @@ int	main(int ac, char **av)
 	find_player(&g, &g.player.pos_x, &g.player.pos_y, &g.player.start_dir);
 	init_player(&g.player, g.player.pos_x, g.player.pos_y, g.player.start_dir);
 	load_textures(&g);
+	init_combat(&g);
 	init_window(&g);
 	g.img.img = mlx_new_image(g.mlx, WIN_WIDTH, WIN_HEIGHT);
 	if (!g.img.img || mlx_image_to_window(g.mlx, g.img.img, 0, 0) < 0)
-		error_function("Error: image buffer failed");
+		g_error_function(&g, "Error: image buffer failed");
+	init_mouse(&g);
 	mlx_loop_hook(g.mlx, game_loop, &g);
 	mlx_close_hook(g.mlx, close_game, &g);
 	mlx_loop(g.mlx);
+	free_game(&g);
+	mlx_terminate(g.mlx);
+	return (0);
 }

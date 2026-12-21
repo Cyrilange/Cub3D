@@ -53,6 +53,7 @@ static inline void	draw_tex_line(t_game *g, int x, t_ray *r, mlx_texture_t *t)
 {
 	unsigned char	*pixels;
 	uint32_t		color;
+	unsigned int	light;
 	int				y;
 
 	r->tx = (int)(r->wall_x * t->width);
@@ -60,14 +61,19 @@ static inline void	draw_tex_line(t_game *g, int x, t_ray *r, mlx_texture_t *t)
 		|| (r->side == 1 && r->ray_dir_y < 0))
 		r->tx = t->width - r->tx - 1;
 	pixels = t->pixels;
+	light = 256;
+	if (g->texture.floor_tile || g->texture.ceiling_tile)
+		light = (unsigned int)fmax(105, 256 - 34 * (r->side == 0)
+				- 6 * r->perp_wall_dist);
 	y = r->draw_start;
 	while (y < r->draw_end)
 	{
-		r->d = y * 256 - WIN_HEIGHT * 128 + r->line_height * 128;
+		r->d = (y - (int)g->player.horizon) * 256 + r->line_height * 128;
 		r->ty = ((r->d * t->height) / r->line_height) / 256;
 		r->idx = (r->ty * t->width + r->tx) * 4;
-		color = (pixels[r->idx] << 24) | (pixels[r->idx
-				+ 1] << 16) | (pixels[r->idx + 2] << 8) | pixels[r->idx + 3];
+		color = ((pixels[r->idx] * light >> 8) << 24)
+			| ((pixels[r->idx + 1] * light >> 8) << 16)
+			| ((pixels[r->idx + 2] * light >> 8) << 8) | pixels[r->idx + 3];
 		ft_put_pixel(g, x, y++, color);
 	}
 }

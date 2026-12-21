@@ -27,7 +27,11 @@ void	handle_line_error(t_game *game, const char *message)
 void	g_error_function(t_game *game, const char *message)
 {
 	if (game)
+	{
 		free_game(game);
+		if (game->mlx)
+			mlx_terminate(game->mlx);
+	}
 	free_gnl_static();
 	printf(RED "%s \n" RESET, message);
 	exit(EXIT_FAILURE);

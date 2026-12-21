@@ -34,7 +34,6 @@ typedef struct s_rgb
 // Structure storing raycasting-related
 typedef struct s_ray
 {
-	double	camera_x;		// x-coordinate in camera space (-1 to 1)
 	double	ray_dir_x;		// ray direction vector x
 	double	ray_dir_y;		// ray direction vector y
 	int		map_x;			// current x position in map grid

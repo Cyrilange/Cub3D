@@ -26,7 +26,7 @@ static unsigned int	create_color(int r, int g, int b)
 		b = 0;
 	if (b > 255)
 		b = 255;
-	return ((r << 24) | (g << 16) | (b << 8) | 0xFF);
+	return (((unsigned int)r << 24) | (g << 16) | (b << 8) | 0xFF);
 }
 
 unsigned int	parse_color(char *s)

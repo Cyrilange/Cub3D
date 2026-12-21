@@ -12,18 +12,38 @@
 
 #include "cub3D.h"
 
-static int	is_wall(t_game *game, double x, double y)
+bool	position_is_open(t_game *game, double x, double y)
 {
 	int	map_x;
 	int	map_y;
 
 	map_y = (int)y;
 	map_x = (int)x;
-	if (map_y < 0 || map_y >= game->map.map_height)
-		return (1);
-	if (map_x < 0 || map_x >= (int)ft_strlen(game->map.map[map_y]))
-		return (1);
-	return (game->map.map[map_y][map_x] != '0');
+	if (y < 0 || map_y >= game->map.map_height)
+		return (false);
+	if (x < 0 || map_x >= (int)strlen(game->map.map[map_y]))
+		return (false);
+	return (game->map.map[map_y][map_x] == '0');
+}
+
+static bool	player_position_is_open(t_game *game, double x, double y)
+{
+	t_enemy	*enemy;
+	size_t	i;
+
+	if (!position_is_open(game, x + COLLISION_MARGIN, y)
+		|| !position_is_open(game, x - COLLISION_MARGIN, y)
+		|| !position_is_open(game, x, y + COLLISION_MARGIN)
+		|| !position_is_open(game, x, y - COLLISION_MARGIN))
+		return (false);
+	i = 0;
+	while (i < game->combat.count)
+	{
+		enemy = &game->combat.enemies[i++];
+		if (enemy->health && hypot(enemy->x - x, enemy->y - y) < 0.46)
+			return (false);
+	}
+	return (true);
 }
 
 void	try_move(t_game *game, double dx, double dy)
@@ -33,19 +53,13 @@ void	try_move(t_game *game, double dx, double dy)
 
 	new_x = game->player.pos_x + dx;
 	new_y = game->player.pos_y + dy;
-	if (!is_wall(game, new_x + COLLISION_MARGIN, game->player.pos_y)
-		&& !is_wall(game, new_x - COLLISION_MARGIN, game->player.pos_y)
-		&& !is_wall(game, new_x, game->player.pos_y + COLLISION_MARGIN)
-		&& !is_wall(game, new_x, game->player.pos_y - COLLISION_MARGIN))
+	if (player_position_is_open(game, new_x, game->player.pos_y))
 		game->player.pos_x = new_x;
-	if (!is_wall(game, game->player.pos_x, new_y + COLLISION_MARGIN)
-		&& !is_wall(game, game->player.pos_x, new_y - COLLISION_MARGIN)
-		&& !is_wall(game, game->player.pos_x + COLLISION_MARGIN, new_y)
-		&& !is_wall(game, game->player.pos_x - COLLISION_MARGIN, new_y))
+	if (player_position_is_open(game, game->player.pos_x, new_y))
 		game->player.pos_y = new_y;
 }
 
-static void	rotate_player(t_player *player, double angle)
+void	rotate_player(t_player *player, double angle)
 {
 	double	old_dir_x;
 	double	old_plane_x;
@@ -65,6 +79,12 @@ static void	rotate_player(t_player *player, double angle)
 void	rotate_left(t_player *player)
 {
 	rotate_player(player, player->rot_speed);
+}
+
+void	tilt_player(t_player *player, double offset)
+{
+	player->horizon = fmin(WIN_HEIGHT * 0.8,
+			fmax(WIN_HEIGHT * 0.2, player->horizon + offset));
 }
 
 void	rotate_right(t_player *player)
